@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"os"
 
@@ -28,6 +27,7 @@ func main() {
 	commandsList.register("login", handlerLogin)
 	commandsList.register("register", handlerRegister)
 	commandsList.register("reset", handlerReset)
+	commandsList.register("users", handlerUsers)
 
 	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {
@@ -57,5 +57,5 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("Read config: %+v\n", cfg)
+	// fmt.Printf("Read config: %+v\n", cfg)
 }

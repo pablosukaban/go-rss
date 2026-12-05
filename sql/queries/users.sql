@@ -10,3 +10,6 @@ WHERE name = $1;
 
 -- name: ClearTable :exec
 DELETE FROM users;
+
+-- name: GetUsers :many
+SELECT * FROM USERS;
