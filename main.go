@@ -1,15 +1,19 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/pablosukaban/go-rss/internal/config"
+	"github.com/pablosukaban/go-rss/internal/database"
 )
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 // psql 'postgres://ilya:@localhost:5432/gator'
@@ -22,9 +26,18 @@ func main() {
 
 	commandsList := createCommands()
 	commandsList.register("login", handlerLogin)
+	commandsList.register("register", handlerRegister)
+
+	db, err := sql.Open("postgres", cfg.DbUrl)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	stateDB := database.New(db)
 
 	mainState := &state{
 		cfg: &cfg,
+		db:  stateDB,
 	}
 
 	if len(os.Args) < 2 {
