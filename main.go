@@ -12,6 +12,8 @@ type state struct {
 	cfg *config.Config
 }
 
+// psql 'postgres://ilya:@localhost:5432/gator'
+
 func main() {
 	cfg, err := config.Read()
 	if err != nil {
