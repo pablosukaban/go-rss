@@ -53,6 +53,16 @@ func handlerRegister(s *state, cmd command) error {
 	return nil
 }
 
+func handlerReset(s *state, cmd command) error {
+	err := s.db.ClearTable(context.Background())
+	if err != nil {
+		return fmt.Errorf("couldn't clear table: %w", err)
+	}
+	fmt.Println("table 'users' has been cleared")
+
+	return nil
+}
+
 func printUser(user database.User) {
 	fmt.Printf(" * ID:      %v\n", user.ID)
 	fmt.Printf(" * Name:    %v\n", user.Name)

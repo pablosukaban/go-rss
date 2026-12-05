@@ -27,6 +27,7 @@ func main() {
 	commandsList := createCommands()
 	commandsList.register("login", handlerLogin)
 	commandsList.register("register", handlerRegister)
+	commandsList.register("reset", handlerReset)
 
 	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {
