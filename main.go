@@ -3,25 +3,43 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/pablosukaban/go-rss/internal/config"
 )
+
+type state struct {
+	cfg *config.Config
+}
 
 func main() {
 	cfg, err := config.Read()
 	if err != nil {
 		log.Fatalf("error reading config: %v", err)
 	}
+
+	commandsList := createCommands()
+	commandsList.register("login", handlerLogin)
+
+	mainState := &state{
+		cfg: &cfg,
+	}
+
+	if len(os.Args) < 2 {
+		log.Fatal("Usage: cli <command> [args...]")
+	}
+
+	cmdName := os.Args[1]
+	cmdArgs := os.Args[2:]
+
+	err = commandsList.run(mainState, command{
+		Name: cmdName,
+		Args: cmdArgs,
+	})
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	fmt.Printf("Read config: %+v\n", cfg)
-
-	err = cfg.SetUser("ilya")
-	if err != nil {
-		log.Fatalf("couldn't set current user: %v", err)
-	}
-
-	cfg, err = config.Read()
-	if err != nil {
-		log.Fatalf("error reading config: %v", err)
-	}
-	fmt.Printf("Read config again: %+v\n", cfg)
 }
