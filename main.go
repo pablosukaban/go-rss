@@ -30,6 +30,7 @@ func main() {
 	commandsList.register("users", handlerUsers)
 	commandsList.register("agg", handlerAgg)
 	commandsList.register("addfeed", handlerAddFeed)
+	commandsList.register("feeds", handleFeeds)
 
 	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {
