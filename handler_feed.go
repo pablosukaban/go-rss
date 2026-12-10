@@ -34,29 +34,46 @@ func handlerAddFeed(s *state, cmd command) error {
 	feedName := cmd.Args[0]
 	feedURL := cmd.Args[1]
 
-	feedToAdd := database.CreateFeedParams{
-		ID:        uuid.New(),
-		Name:      feedName,
-		Url:       feedURL,
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
-		UserID:    currentUser.ID,
-	}
-
-	createdFeed, err := s.db.CreateFeed(context.Background(), feedToAdd)
+	createdFeed, err := s.db.CreateFeed(
+		context.Background(),
+		database.CreateFeedParams{
+			ID:        uuid.New(),
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+			Name:      feedName,
+			Url:       feedURL,
+			UserID:    currentUser.ID,
+		},
+	)
 	if err != nil {
 		return fmt.Errorf("couldn't add feed: %w", err)
+	}
+
+	feedFollow, err := s.db.CreateFeedFollow(
+		context.Background(),
+		database.CreateFeedFollowParams{
+			ID:        uuid.New(),
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
+			UserID:    currentUser.ID,
+			FeedID:    createdFeed.ID,
+		},
+	)
+	if err != nil {
+		return err
 	}
 
 	fmt.Println("Feed created successfully:")
 	printFeed(createdFeed, currentUser)
 	fmt.Println()
+	fmt.Println("Feed followed successfully:")
+	printFeedFollow(feedFollow.UserName, feedFollow.FeedName)
 	fmt.Println("=====================================")
 
 	return nil
 }
 
-func handleFeeds(s *state, cmd command) error {
+func handlerFeeds(s *state, cmd command) error {
 	feeds, err := s.db.GetFeeds(context.Background())
 	if err != nil {
 		return fmt.Errorf("couldn't get feeds")

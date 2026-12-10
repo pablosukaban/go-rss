@@ -10,6 +10,9 @@ import (
 	"github.com/pablosukaban/go-rss/internal/database"
 )
 
+// https://hnrss.org/newest
+// https://www.wagslane.dev/index.xml
+
 type state struct {
 	cfg *config.Config
 	db  *database.Queries
@@ -30,7 +33,9 @@ func main() {
 	commandsList.register("users", handlerUsers)
 	commandsList.register("agg", handlerAgg)
 	commandsList.register("addfeed", handlerAddFeed)
-	commandsList.register("feeds", handleFeeds)
+	commandsList.register("feeds", handlerFeeds)
+	commandsList.register("follow", handlerFollow)
+	commandsList.register("following", handlerFollowing)
 
 	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {
