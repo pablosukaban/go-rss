@@ -18,7 +18,7 @@ func handlerLogin(s *state, cmd command) error {
 
 	user, err := s.db.GetUser(context.Background(), userName)
 	if err != nil {
-		return fmt.Errorf("user %s not found: %w", err)
+		return fmt.Errorf("user %s not found: %w", userName, err)
 	}
 
 	err = s.cfg.SetUser(user.Name)

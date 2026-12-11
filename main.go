@@ -32,10 +32,11 @@ func main() {
 	commandsList.register("reset", handlerReset)
 	commandsList.register("users", handlerUsers)
 	commandsList.register("agg", handlerAgg)
-	commandsList.register("addfeed", handlerAddFeed)
+	commandsList.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commandsList.register("feeds", handlerFeeds)
-	commandsList.register("follow", handlerFollow)
-	commandsList.register("following", handlerFollowing)
+	commandsList.register("follow", middlewareLoggedIn(handlerFollow))
+	commandsList.register("following", middlewareLoggedIn(handlerFollowing))
+	commandsList.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 
 	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {

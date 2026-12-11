@@ -21,12 +21,7 @@ func handlerAgg(s *state, cmd command) error {
 	return nil
 }
 
-func handlerAddFeed(s *state, cmd command) error {
-	currentUser, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.Args) != 2 {
 		return fmt.Errorf("usage: %s <name> <url>", cmd.Name)
 	}
@@ -42,7 +37,7 @@ func handlerAddFeed(s *state, cmd command) error {
 			UpdatedAt: time.Now().UTC(),
 			Name:      feedName,
 			Url:       feedURL,
-			UserID:    currentUser.ID,
+			UserID:    user.ID,
 		},
 	)
 	if err != nil {
@@ -55,7 +50,7 @@ func handlerAddFeed(s *state, cmd command) error {
 			ID:        uuid.New(),
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
-			UserID:    currentUser.ID,
+			UserID:    user.ID,
 			FeedID:    createdFeed.ID,
 		},
 	)
@@ -64,7 +59,7 @@ func handlerAddFeed(s *state, cmd command) error {
 	}
 
 	fmt.Println("Feed created successfully:")
-	printFeed(createdFeed, currentUser)
+	printFeed(createdFeed, user)
 	fmt.Println()
 	fmt.Println("Feed followed successfully:")
 	printFeedFollow(feedFollow.UserName, feedFollow.FeedName)
